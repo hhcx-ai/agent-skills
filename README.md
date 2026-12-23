@@ -13,31 +13,21 @@
 
 ## 快速开始
 
-### 1. 在 Claude Code 里装（插件市场）
+### 1. 安装
 
+```bash
+npx openskills install hhcx-ai/alumni-status-trace --global
 ```
-/plugin marketplace add hhcx-ai/alumni-status-trace
-/plugin install alumni-status-trace
-```
+
+`--global` 装到用户主目录的 `~/.claude/skills/`，所有项目通用；去掉它只装到当前项目的 `.claude/skills/`。
 
 装完直接说：
 
 > 用 alumni-status-trace 查这批人的去向：`名单.xlsx`
 
-### 2. 其他 Agent：手动放目录
-
-这个仓库同时是一个标准 skill，把其中的 `skills/alumni-status-trace/` 整个目录放进所用 Agent 的 skills 目录即可，例如：
-
-```bash
-git clone https://github.com/hhcx-ai/alumni-status-trace.git /tmp/ast
-cp -r /tmp/ast/skills/alumni-status-trace ~/.claude/skills/alumni-status-trace
-```
-
-（豆包同理，放到其 `user_skills/` 目录下。）
-
 Skill 会先向你索取线索（旧通讯录、班级群导出、你记得的单位和城市），再按信源可靠性逐批检索，最后出报告。
 
-### 3. 直接跑脚本出报告
+### 2. 直接跑脚本出报告
 
 ```bash
 pip install -r requirements.txt
@@ -49,7 +39,7 @@ python3 skills/alumni-status-trace/scripts/build_report.py \
 
 `people.sample.json` 是脱敏虚构样例，三个人的档案覆盖了「在 / 查不到 / 只有弱线索」三种写法，改它比从空文件写快。
 
-### 4. 从零做一次核查
+### 3. 从零做一次核查
 
 按 `SKILL.md` 的六步走：确认输入 → 建档案 JSON → 按信源可靠性检索 → 判定与消歧 → 出稿 → 自检。
 
@@ -57,7 +47,7 @@ python3 skills/alumni-status-trace/scripts/build_report.py \
 
 ```
 .claude-plugin/
-  marketplace.json          插件市场清单（供 /plugin marketplace add 读取）
+  marketplace.json          插件市场清单
   plugin.json               插件元信息
 skills/alumni-status-trace/
   SKILL.md                  主流程：输入、检索、判定、出稿、自检、不要做的事
