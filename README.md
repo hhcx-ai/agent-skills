@@ -1,4 +1,4 @@
-# alumni-status-trace
+# agent-skills
 
 用公开信息核查一批人（同学、校友、前同事）毕业或离职后的现状——现在在哪个单位、什么岗位、什么城市，每条结论配一个能点开的出处。
 
@@ -16,7 +16,7 @@
 ### 1. 安装
 
 ```bash
-npx skills add hhcx-ai/alumni-status-trace -g
+npx skills add hhcx-ai/agent-skills -g
 ```
 
 自动识别本机装了哪些 agent（Claude Code、Cursor、Codex、Copilot 等 78 种），装到各自的 skills 目录。`-g` 为全局安装（所有项目通用），去掉则只装当前项目。
