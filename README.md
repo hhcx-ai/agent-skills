@@ -9,46 +9,67 @@
 1. **姓名必须和单位（或年份）同时出现才算命中**，只有姓名相同的搜索结果一律当同名他人。
 2. **查不到就写查不到**，不拿弱线索凑结论。
 
-其余规则见 [`SKILL.md`](SKILL.md)，判定与消歧细则见 [`references/evidence-rules.md`](references/evidence-rules.md)。
+其余规则见 [`SKILL.md`](skills/alumni-status-trace/SKILL.md)，判定与消歧细则见 [`references/evidence-rules.md`](skills/alumni-status-trace/references/evidence-rules.md)。
 
 ## 快速开始
 
-### 1. 作为 Agent Skill 使用
+### 1. 在 Claude Code 里装（插件市场）
 
-把整个目录放进所用 Agent 的 skills 目录（例如 `.claude/skills/alumni-status-trace/`、`.doubao/agent_mode/workspace/.user_skills/alumni-status-trace/`），然后直接说：
+```
+/plugin marketplace add hhcx-ai/alumni-status-trace
+/plugin install alumni-status-trace
+```
+
+装完直接说：
 
 > 用 alumni-status-trace 查这批人的去向：`名单.xlsx`
 
+### 2. 其他 Agent：手动放目录
+
+这个仓库同时是一个标准 skill，把其中的 `skills/alumni-status-trace/` 整个目录放进所用 Agent 的 skills 目录即可，例如：
+
+```bash
+git clone https://github.com/hhcx-ai/alumni-status-trace.git /tmp/ast
+cp -r /tmp/ast/skills/alumni-status-trace ~/.claude/skills/alumni-status-trace
+```
+
+（豆包同理，放到其 `user_skills/` 目录下。）
+
 Skill 会先向你索取线索（旧通讯录、班级群导出、你记得的单位和城市），再按信源可靠性逐批检索，最后出报告。
 
-### 2. 直接跑脚本出报告
+### 3. 直接跑脚本出报告
 
 ```bash
 pip install -r requirements.txt
 
-python3 scripts/build_report.py examples/people.sample.json \
+python3 skills/alumni-status-trace/scripts/build_report.py \
+    skills/alumni-status-trace/examples/people.sample.json \
     -o 报告.md --docx 报告.docx
 ```
 
 `people.sample.json` 是脱敏虚构样例，三个人的档案覆盖了「在 / 查不到 / 只有弱线索」三种写法，改它比从空文件写快。
 
-### 3. 从零做一次核查
+### 4. 从零做一次核查
 
 按 `SKILL.md` 的六步走：确认输入 → 建档案 JSON → 按信源可靠性检索 → 判定与消歧 → 出稿 → 自检。
 
 ## 目录结构
 
 ```
-SKILL.md                    主流程：输入、检索、判定、出稿、自检、不要做的事
-references/
-  sources.md                信源清单：七类入口、检索式、判据、坑（可按行业自行扩展）
-  evidence-rules.md         消歧规则：硬锚点、渠道分档、11 类常见误判
-  report-format.md          档案 JSON 字段定义 + 报告模板 + 合并去重规则
-  input-prep.md             可选输入的准备：群聊导出、邮箱旧档、通讯录、多源名单合并
-scripts/
-  build_report.py           JSON → Markdown / docx（支持图片转 JPEG 后插入）
-examples/
-  people.sample.json        脱敏虚构样例
+.claude-plugin/
+  marketplace.json          插件市场清单（供 /plugin marketplace add 读取）
+  plugin.json               插件元信息
+skills/alumni-status-trace/
+  SKILL.md                  主流程：输入、检索、判定、出稿、自检、不要做的事
+  references/
+    sources.md              信源清单：七类入口、检索式、判据、坑（可按行业自行扩展）
+    evidence-rules.md       消歧规则：硬锚点、渠道分档、11 类常见误判
+    report-format.md        档案 JSON 字段定义 + 报告模板 + 合并去重规则
+    input-prep.md           可选输入的准备：群聊导出、邮箱旧档、通讯录、多源名单合并
+  scripts/
+    build_report.py         JSON → Markdown / docx（支持图片转 JPEG 后插入）
+  examples/
+    people.sample.json      脱敏虚构样例
 ```
 
 ## 报告长什么样
@@ -101,7 +122,7 @@ examples/
 
 ## 贡献
 
-新增信源请按 `references/sources.md` 的格式补：**查什么 → 去哪查 → 检索式 → 判据 → 坑**，并写清它比现有信源强在哪。只增加"某种行业怎么查"也欢迎。
+新增信源请按 `skills/alumni-status-trace/references/sources.md` 的格式补：**查什么 → 去哪查 → 检索式 → 判据 → 坑**，并写清它比现有信源强在哪。只增加"某种行业怎么查"也欢迎。
 
 ## 许可证
 

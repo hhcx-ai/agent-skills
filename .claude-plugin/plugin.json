@@ -1,0 +1,18 @@
+{
+  "name": "alumni-status-trace",
+  "version": "0.1.0",
+  "description": "用公开信息核查一批人的现状：现在在哪个单位、什么岗位、什么城市。输入姓名名单，输出总览表 + 逐人明细报告，每条结论配可点开的出处。",
+  "author": {
+    "name": "hhcx-ai",
+    "url": "https://github.com/hhcx-ai"
+  },
+  "homepage": "https://github.com/hhcx-ai/alumni-status-trace",
+  "repository": "https://github.com/hhcx-ai/alumni-status-trace",
+  "license": "MIT",
+  "keywords": [
+    "osint",
+    "background-check",
+    "research",
+    "report"
+  ]
+}

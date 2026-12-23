@@ -1,0 +1,36 @@
+{
+  "name": "alumni-status-trace-marketplace",
+  "owner": {
+    "name": "hhcx-ai",
+    "url": "https://github.com/hhcx-ai"
+  },
+  "metadata": {
+    "description": "公开信息核查一批人的毕业/离职去向，输出带出处的 Markdown / Word 报告",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "alumni-status-trace",
+      "description": "用公开信息核查一批人的现状：现在在哪个单位、什么岗位、什么城市。输入姓名名单，输出总览表 + 逐人明细报告，每条结论配可点开的出处，并强制区分「已确认 / 疑似 / 查不到」。",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "author": {
+        "name": "hhcx-ai",
+        "url": "https://github.com/hhcx-ai"
+      },
+      "homepage": "https://github.com/hhcx-ai/alumni-status-trace",
+      "license": "MIT",
+      "keywords": [
+        "osint",
+        "background-check",
+        "research",
+        "report",
+        "docx"
+      ],
+      "skills": [
+        "./skills/alumni-status-trace"
+      ]
+    }
+  ]
+}
