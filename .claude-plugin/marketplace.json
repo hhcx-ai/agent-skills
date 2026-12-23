@@ -1,17 +1,17 @@
 {
-  "name": "alumni-status-trace-marketplace",
+  "name": "agent-skills-marketplace",
   "owner": {
     "name": "hhcx-ai",
     "url": "https://github.com/hhcx-ai"
   },
   "metadata": {
-    "description": "公开信息核查一批人的毕业/离职去向，输出带出处的 Markdown / Word 报告",
+    "description": "自用 Agent Skill 集合：人员去向核查、视频归档、对话入库、三江周报、老乐视改造",
     "version": "0.1.0"
   },
   "plugins": [
     {
       "name": "alumni-status-trace",
-      "description": "用公开信息核查一批人的现状：现在在哪个单位、什么岗位、什么城市。输入姓名名单，输出总览表 + 逐人明细报告，每条结论配可点开的出处，并强制区分「已确认 / 疑似 / 查不到」。",
+      "description": "用公开信息核查一批人的现状：单位、岗位、城市。输入姓名名单，输出总览表 + 逐人明细报告，每条结论配可点开出处，并区分已确认 / 疑似 / 查不到。",
       "source": "./",
       "strict": false,
       "version": "0.1.0",
@@ -30,6 +30,101 @@
       ],
       "skills": [
         "./skills/alumni-status-trace"
+      ]
+    },
+    {
+      "name": "video-archiver",
+      "description": "公开视频/短剧合集的采集、批量下载、校验归档与全平台研判。落地抖音/B站/小红书脚本路线，维护全平台矩阵、探针入口、环境自检、台账复核与后处理（ASR/抽帧）工具。",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "author": {
+        "name": "hhcx-ai",
+        "url": "https://github.com/hhcx-ai"
+      },
+      "homepage": "https://github.com/hhcx-ai/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "archiver",
+        "downloader",
+        "douyin",
+        "bilibili",
+        "xiaohongshu",
+        "archive"
+      ],
+      "skills": [
+        "./skills/video-archiver"
+      ]
+    },
+    {
+      "name": "dialogue-to-kb",
+      "description": "平台无关的家庭知识库全流程 SOP：导出对话→切块→AI 通读造卡→幂等合并→重建→验收。自包含脚本，任何 AI（WorkBuddy/豆包/其他）加载即可成为知识库 producer。",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "author": {
+        "name": "hhcx-ai",
+        "url": "https://github.com/hhcx-ai"
+      },
+      "homepage": "https://github.com/hhcx-ai/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "knowledge-base",
+        "ingester",
+        "markdown",
+        "cards",
+        "sop"
+      ],
+      "skills": [
+        "./skills/dialogue-to-kb"
+      ]
+    },
+    {
+      "name": "sanjiang-weekly",
+      "description": "起点「三江·网文新风」当期推荐位与新书榜全量周度分析，逐本拆解书籍详情与作者背景，重点盯新人作者，合成单文件 HTML 周报。",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "author": {
+        "name": "hhcx-ai",
+        "url": "https://github.com/hhcx-ai"
+      },
+      "homepage": "https://github.com/hhcx-ai/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "qidian",
+        "novel",
+        "weekly-report",
+        "analysis",
+        "html"
+      ],
+      "skills": [
+        "./skills/sanjiang-weekly"
+      ]
+    },
+    {
+      "name": "letv-s40-air-l",
+      "description": "老乐视 S40 Air L（MStar 918 / Android 4.3）去开机广告、精简系统、ADB 常开、平台签名极简桌面替换与救砖。仅在 EUI 6.0.069S 上验证通过，EUI 8.0 不适用。",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "author": {
+        "name": "hhcx-ai",
+        "url": "https://github.com/hhcx-ai"
+      },
+      "homepage": "https://github.com/hhcx-ai/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "android",
+        "tv",
+        "debloat",
+        "adb",
+        "launcher",
+        "firmware"
+      ],
+      "skills": [
+        "./skills/letv-s40-air-l"
       ]
     }
   ]

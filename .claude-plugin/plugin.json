@@ -1,7 +1,7 @@
 {
-  "name": "alumni-status-trace",
+  "name": "agent-skills",
   "version": "0.1.0",
-  "description": "用公开信息核查一批人的现状：现在在哪个单位、什么岗位、什么城市。输入姓名名单，输出总览表 + 逐人明细报告，每条结论配可点开的出处。",
+  "description": "自用 Agent Skill 集合：人员去向核查、视频归档、对话入库、三江周报、老乐视改造。各 skill 位于 skills/ 子目录，按目录自动发现。",
   "author": {
     "name": "hhcx-ai",
     "url": "https://github.com/hhcx-ai"
@@ -10,9 +10,10 @@
   "repository": "https://github.com/hhcx-ai/agent-skills",
   "license": "MIT",
   "keywords": [
+    "agent-skills",
     "osint",
-    "background-check",
-    "research",
-    "report"
+    "video-archiver",
+    "knowledge-base",
+    "automation"
   ]
 }
