@@ -21,7 +21,8 @@ if (-not (Test-Path $Git)) { $Git = 'git' }
 
 $Hosts = @(
   @{ Name = '豆包';      Path = Join-Path $env:USERPROFILE '.agents\skills' },
-  @{ Name = 'WorkBuddy'; Path = Join-Path $env:USERPROFILE '.workbuddy\skills' }
+  @{ Name = 'WorkBuddy'; Path = Join-Path $env:USERPROFILE '.workbuddy\skills' },
+  @{ Name = '豆包会话级'; Path = Join-Path $env:USERPROFILE 'AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills' }
 )
 
 function Is-Junction($p) {
