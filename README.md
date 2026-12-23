@@ -73,6 +73,11 @@ skills/dialogue-to-kb/
   tests/                    锚点体检测试
 skills/sanjiang-weekly/
   SKILL.md                  起点三江推荐位 + 新书榜全量周度分析，合成单文件 HTML 周报
+skills/letv-s40-air-l/
+  SKILL.md                  乐视 S40 Air L 去广告、精简、ADB 常开、极简桌面替换
+  references/               设备/分区、完整命令、踩坑救砖、桌面编译签名
+  scripts/                  tvconfig 补丁、v1 平台签名
+  assets/launcher/          极简桌面源码
 ```
 
 ## 报告长什么样
@@ -140,6 +145,10 @@ skills/sanjiang-weekly/
 ## 另含：sanjiang-weekly
 
 起点中文网「三江·网文新风」当期推荐位与新书榜的全量周度分析：抓约 17 本书的详情、作者背景与前三章免费正文逐本拆解，另做新书榜并重点筛新人作者，最后合成一份单文件 HTML 周报。含篇幅下限、榜单名次连续性校验、验证版先行等踩坑口径。
+
+## 另含：letv-s40-air-l
+
+老乐视 S40 Air L（MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）和 `sign_apk_v1.py`（v1 平台签名 APK），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
 
 ## 许可证
 
