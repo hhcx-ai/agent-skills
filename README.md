@@ -16,10 +16,12 @@
 ### 1. 安装
 
 ```bash
-npx openskills install hhcx-ai/alumni-status-trace --global
+npx skills add hhcx-ai/alumni-status-trace -g
 ```
 
-`--global` 装到用户主目录的 `~/.claude/skills/`，所有项目通用；去掉它只装到当前项目的 `.claude/skills/`。
+自动识别本机装了哪些 agent（Claude Code、Cursor、Codex、Copilot 等 78 种），装到各自的 skills 目录。`-g` 为全局安装（所有项目通用），去掉则只装当前项目。
+
+豆包不在支持列表内，用它的话把本仓库的 `skills/alumni-status-trace/` 目录复制进豆包的技能目录即可。
 
 装完直接说：
 
