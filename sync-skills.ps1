@@ -22,7 +22,7 @@ if (-not (Test-Path $Git)) { $Git = 'git' }
 $Hosts = @(
   @{ Name = '豆包';      Path = Join-Path $env:USERPROFILE '.agents\skills' },
   @{ Name = 'WorkBuddy'; Path = Join-Path $env:USERPROFILE '.workbuddy\skills' },
-  @{ Name = '豆包会话级'; Path = Join-Path $env:USERPROFILE 'AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills' }
+  @{ Name = '豆包会话级'; Path = Join-Path $env:USERPROFILE 'AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills'; OnlyExisting = $true }
 )
 
 function Is-Junction($p) {
@@ -53,6 +53,9 @@ foreach ($h in $Hosts) {
   foreach ($s in $skills) {
     $link = Join-Path $h.Path $s
     $src  = Join-Path $SkillsDir $s
+
+    # 会话级宿主只检查已存在的，不全量铺开
+    if ($h.OnlyExisting -and -not (Test-Path $link)) { continue }
 
     if (-not (Test-Path $link)) {
       Write-Host ("    [缺失] {0}" -f $s) -ForegroundColor Red
