@@ -2,6 +2,8 @@
 
 `<TV_IP>` 换成电视实际 IP；`$adb` 换成你的 `adb` 路径。脚本一律用 LF 换行。
 
+> 先核对版本：本手册只在 **EUI 6.0.069S / `V2202RCN02C060069B04231S`** 上验证成功。原机 EUI 8.0.080S 的 ADB 入口被删，不能按本手册操作。
+
 ## 1. 连接与确认
 
 ```powershell
@@ -12,7 +14,10 @@ $tv = "<TV_IP>:5555"
 & $adb -s $tv shell "dumpsys package com.stv.launcher | busybox grep -E 'versionCode|versionName|codePath'"
 ```
 
-连不上时遥控器按 `信号源 → 1 → 4 → 7` 打开 ADB。记下原桌面的 `versionCode`、`codePath`。
+- `ro.build.display.id` 应为 `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`；不对就停下（8.0 做不了）。
+- 连不上时遥控器按 `信号源 → 1 → 4 → 7`（147）。**147 没有可见开关/提示，只是实际打开 5555**；按完直接再 `adb connect`，不能靠屏幕判断。
+- 2580（`信号源 → 2 → 5 → 8 → 0`）没有 ADB 开关，只确认 `Factory Mode=OFF`。
+- 记下原桌面的 `versionCode`、`codePath`。
 
 ## 2. 临时 root
 
@@ -77,7 +82,15 @@ pm disable <包名2>
 & $adb -s $tv shell "/system/xbin/procmem /data/local/tmp/pm_disable.sh"
 ```
 
-冷重启观察：桌面、设置、信号源、文件管理器、播放器正常，再考虑删除 `/system` 中对应 apk（先备份单个 apk 到电脑，保留白名单见 `SKILL.md`）。
+冷重启观察：桌面、设置、信号源、文件管理器、播放器正常，再确认删除清单。**最终做法是在 root 下直接删除 `/system/app` 里对应 apk、删除 `/system/etc/installpkg.conf`、清理 `/system/plugin`**；只 `pm disable` 会被 OTA/兜底服务重装复活。删前先把拟删 apk 拉回电脑留底，白名单见 `SKILL.md`。
+
+```sh
+# 示例：root 下按确认后的清单删，不要整目录清空
+rm -f /system/app/<已确认的apk>
+rm -f /system/etc/installpkg.conf
+rm -rf /system/plugin/<已确认的插件目录>
+sync
+```
 
 ## 5. 替换极简桌面
 
@@ -186,5 +199,12 @@ Start-Sleep 12
 ```
 
 确认桌面焦点正确、`persist.letv.debuggable=1`、`adbd` running、`/tvconfig/video.bk` 存在且无 `video.ts`、`/fastplay` 无广告配置、第三方 App 只有预期的几个。清理 `/data/local/tmp` 临时文件。
+
+## 10. 卡 LOGO / 按键救砖边界
+
+- **Recovery 清数据（实测有效）**：39 键遥控器待机状态 `3 → 6 → 9 → 2 → 电源键`；超摇 3：`设置 → 音量加 → 频道加 → 频道减 → 音量减 → 电源键`。会清掉 WiFi 配置和停用状态，救回后要重开 ADB 并重做改动。
+- **2580 工程菜单**：`信号源 → 2 → 5 → 8 → 0`，只把 `Factory Mode` 确认回 `OFF`；不要点 Factory Reset、Burning Mode、升级、Remote Repair。
+- **U 盘强刷键（官方资料，未实测）**：`3 → 6 → 9 → 5 → 电源键`、`3 → 6 → 9 → 1 → 电源键`。本次降级实际走的是系统内 `设置 → 系统更新 → 离线更新` 官方 034S 包。
+- **147 只负责静默开 ADB**：不提供恢复菜单，也不会显示开关；按完只能用 `adb connect <TV_IP>:5555` 验证。
 
 待机验证：root 脚本 `input keyevent 26` 可待机，但之后 ADB 断开且不能唤醒。不要测试 `adb reboot`。

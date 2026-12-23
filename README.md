@@ -148,7 +148,7 @@ skills/letv-s40-air-l/
 
 ## 另含：letv-s40-air-l
 
-老乐视 S40 Air L（MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）和 `sign_apk_v1.py`（v1 平台签名 APK），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
+老乐视 S40 Air L（MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。原机 EUI 8.0.080S 的 ADB 入口被删，不适用；全部步骤只在 **EUI 6.0.069S（`V2202RCN02C060069B04231S`）** 上验证成功。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）和 `sign_apk_v1.py`（v1 平台签名 APK），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
 
 ## 许可证
 
