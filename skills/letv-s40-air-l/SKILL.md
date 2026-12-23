@@ -60,6 +60,7 @@ adb shell "/system/xbin/procmem id"
 
 - 先 `pm disable` 验证一个开机周期：桌面、设置、信号源、文件管理器、播放器都正常，再动手删。
 - 最终做法是 root 下删除 `/system/app` 里确认无用的预装 apk、删除 `/system/etc/installpkg.conf`、清理 `/system/plugin`。只停用不留根，OTA/兜底重装会复活。
+- 也可以离线用 `scripts/apply_system_patch.py sys_orig.img -o sys_slim.img` 生成当时实测的精简 `system` 镜像（只接受原版 6.0.069S dump，MD5 校验）；写回仍需 root `dd`。
 - 保留：`com.stv.launcher`、设置、信号源管理、`com.stv.filemanager`、`com.stv.videoplayer`、输入法/LeKey、必要 system 组件。
 - 不要动 `framework.jar`、`services.jar`、`lib`、`build.prop`。
 

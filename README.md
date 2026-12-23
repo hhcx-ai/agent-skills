@@ -148,7 +148,7 @@ skills/letv-s40-air-l/
 
 ## 另含：letv-s40-air-l
 
-老乐视 S40 Air L（S40AirL / H5000 / MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。原机是 **EUI 8.0.080S_0724（`V2202RCN02C080080B07241S`）**：没有可见 ADB 入口，147 按过一次但没查 5555、未完成验证；全部步骤只在 **EUI 6.0.069S（`V2202RCN02C060069B04231S`）** 上验证成功。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）和 `sign_apk_v1.py`（v1 平台签名 APK），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
+老乐视 S40 Air L（S40AirL / H5000 / MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。原机是 **EUI 8.0.080S_0724（`V2202RCN02C080080B07241S`）**：没有可见 ADB 入口，147 按过一次但没查 5555、未完成验证；全部步骤只在 **EUI 6.0.069S（`V2202RCN02C060069B04231S`）** 上验证成功。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）、`sign_apk_v1.py`（v1 平台签名 APK）、`apply_system_patch.py`（用已测试的 system 块补丁从原版 6.0.069S dump 生成精简镜像），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
 
 ## 许可证
 

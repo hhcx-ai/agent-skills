@@ -58,6 +58,19 @@
 
 详细命令见 `SKILL.md` 和 `references/playbook.md`。
 
+## 离线精简镜像脚本（可选）
+
+仓库带了当时在测试机上实际写入过的两块 system 补丁（`assets/system-patches/`），以及把它们合并的 `scripts/apply_system_patch.py`。它只接受本机那份未改动的 6.0.069S `system` dump，校验 MD5 后生成精简镜像：
+
+```bash
+python scripts/apply_system_patch.py sys_orig.img -o sys_slim.img
+```
+
+- 输入必须是 536870912 字节的原版 dump，MD5 `eb2c61603e07a999e4cd631276695840`；不对会拒绝。
+- 输出 `sys_slim.img` MD5 应为 `6d4bfacdbb5c0cbf80b76b983fb1e378`。
+- 只改 `system` 分区（删预装、`installpkg.conf`、购物插件）；**不含**极简桌面、ADB 常开、`/fastplay` 清理和 `/tvconfig` 改名，这些仍按上面步骤做。
+- 这是离线生成镜像的脚本，不是可直接卡刷的官方包；写回电视仍需 root 下 `dd`，不要交给官方 Recovery 刷。
+
 ## 走过的弯路：哪些不要再做
 
 - **8.0 上在 2580/开发者选项里反复找可见 ADB 开关**：无效。147 在 8.0 上按过一次，但当时只看界面“毫无反应”、没查 5555，所以不能算验证过，也不能断言 8.0 上 147 无效。
