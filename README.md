@@ -62,6 +62,10 @@ skills/alumni-status-trace/
     build_report.py         JSON → Markdown / docx（支持图片转 JPEG 后插入）
   examples/
     people.sample.json      脱敏虚构样例
+skills/video-archiver/
+  SKILL.md                  视频成片归档与全平台研判主流程
+  references/               平台路线、下载卡点、全平台矩阵、坑位清单
+  scripts/                  抖音/B站/小红书下载脚本、探针入口、环境自检、台账复核、后处理(ASR/抽帧)
 ```
 
 ## 报告长什么样
@@ -115,6 +119,12 @@ skills/alumni-status-trace/
 ## 贡献
 
 新增信源请按 `skills/alumni-status-trace/references/sources.md` 的格式补：**查什么 → 去哪查 → 检索式 → 判据 → 坑**，并写清它比现有信源强在哪。只增加"某种行业怎么查"也欢迎。
+
+## 另含：video-archiver
+
+公开视频/短剧合集的成片采集、批量下载、校验归档与全平台可行性研判。已落地三条脚本路线：抖音（短链解析分享页取无水印直链、清单批量与台账）、B站（yt-dlp 多 P 合集、音画合并 mp4、ffprobe 校验）、小红书（短链展开解析取各档位直链、清单批量与台账）；另维护全平台矩阵与补充工具链、统一探针入口、环境自检、台账复核和后处理（ASR 转写、抽帧）工具。不处理付费 DRM/大会员/登录后不可见内容。
+
+安装方式同 alumni：把 `skills/video-archiver/` 目录复制进所用 agent 的技能目录即可。
 
 ## 许可证
 
