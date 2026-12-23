@@ -1,6 +1,6 @@
 ---
 name: letv-s40-air-l
-description: 针对老乐视电视做去开机广告、精简系统、永久开启 ADB、平台签名极简桌面替换和救砖的实战 skill。仅最终验证过 Letv S40 Air L（S40AirL / H5000 / MStar 918 / Android 4.3）的 EUI 6.0.069S（build V2202RCN02C060069B04231S）；原机 EUI 8.0.080S 无可视 ADB 入口，147 当时未验证。用户提到乐视 S40 Air L、15 秒广告、极简桌面、ADB 常开/147、2580、Dirty Cow、procmem、tvconfig/video.ts、fastplay、persist.letv.debuggable 时使用。
+description: 针对老乐视电视做去开机广告、精简系统、永久开启 ADB、平台签名极简桌面替换和救砖的实战 skill。仅最终验证过 Letv S40 Air L（S40AirL / H5000 / MStar 918 / Android 4.3）的 EUI 6.0.069S（build V2202RCN02C060069B04231S）；原机 EUI 8.0.080S 无可视 ADB 入口，147 按过一次但未核对 5555、未完成验证。用户提到乐视 S40 Air L、15 秒广告、极简桌面、ADB 常开/147、2580、Dirty Cow、procmem、tvconfig/video.ts、fastplay、persist.letv.debuggable 时使用。
 ---
 
 # 乐视 S40 Air L 改造
@@ -8,10 +8,10 @@ description: 针对老乐视电视做去开机广告、精简系统、永久开�
 ## 机型与版本前提（先核对，别套错）
 
 - **实测机器**：产品名 `S40AirL` / 硬件 `H5000` / MStar 918（`mstarnapoli`）/ Android 4.3；原机 **EUI 8.0.080S_0724**，软件版本 `V2202RCN02C080080B07241S`。
-- **唯一最终验证版本**：**EUI 6.0.069S**，软件版本 `V2202RCN02C060069B04231S`，build `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`。下面“最终实际步骤”都在这个版本完成并验收。
-- **原机 8.0.080S**：没有可见 ADB 入口（2580 没 adb debug、开发者选项空壳/报错）；**147 当时没验证**，是否能把 5555 静默打开未知，整套流程未在 8.0 验证。
-- **5.0.034S / 5.8.045S**：中间版本；当时只做 `pm disable`、没走 root 路线、也没处理 OTA，所以反复被重装/升级，不能据此说版本不能改造。想停在 5.x 用最终方法：先防 OTA，再按 root 路线做（未验证）。
-- 只完整验证过 S40 Air L / 918 / Android 4.3 的 6.0.069S。其它机型或版本先看 `references/device-notes.md` 的“适用范围/其他机型参考”，不要照搬分区号、块号和桌面版本。
+- **唯一最终验证版本**：**EUI 6.0.069S**，软件版本 `V2202RCN02C060069B04231S`，build `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`。是经 OTA 到此版、又用 3692 清数据回到恢复出厂的 6.0.069S；下面“最终实际步骤”都在这个版本完成并验收。
+- **原机 8.0.080S**：没有可见 ADB 入口（2580 没 adb debug、开发者选项空壳/报错）；**147 按过一次，但当时只看界面、没查 5555，不算验证过**，是否能把 5555 静默打开未知，整套流程未在 8.0 验证。
+- **5.0.034S / 5.8.045S**：中间版本；5.0 按过 147 但当时无网，恢复出厂后 5555 实测可连；5.8 恢复出厂后 147 可连、期间 WiFi 正常。当时只做 `pm disable`、没走 root 路线、也没处理 OTA，所以反复被重装/升级，不能据此说版本不能改造。想停在 5.x 用最终方法：先防 OTA，再按 root 路线做（未验证）。
+- 只完整验证过 S40 Air L / 918 / Android 4.3 的 6.0.069S。注意 `ro.product.model` 只返回 `Letv_S40_Air`；本机无红灯、右侧只有一个开关机键。其它机型/版本/批次先看 `references/device-notes.md`，不要照搬分区号、块号、按键和桌面版本。
 
 ## 原则
 
@@ -38,7 +38,7 @@ adb -s <TV_IP>:5555 shell "dumpsys package com.stv.launcher | grep -E 'versionCo
 ```
 
 - `ro.build.display.id` 应为 `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`。
-- 连不上就按遥控器 `信号源 → 1 → 4 → 7`（147）。**147 没有可见开关/提示，只是把 ADB 5555 打开**；不要等界面提示，直接 `adb connect` 验证。信号源列表可能消失也可能不变，不能靠界面判断。
+- 连不上就按遥控器 `信号源 → 1 → 4 → 7`（147）。**147 没有可见开关/提示，只是把 ADB 5555 打开**；不要等界面提示，直接 `adb connect` 验证。信号源列表可能消失也可能不变，不能靠界面判断。8.0 当时按过一次但没查 5555，不等于已判定无效。
 - 2580（`信号源 → 2 → 5 → 8 → 0`）在这台 8.0/5.0 上都没有 ADB 开关，不用翻；只用于确认 `Factory Mode=OFF`。
 
 ### 2. 临时 root
@@ -99,9 +99,9 @@ python scripts/tvconfig_patch.py patch tvconfig.img -o tvconfig_patched.img --bl
 
 ## 救砖 / Recovery
 
-- 卡 LOGO：39 键遥控器待机状态 `3 → 6 → 9 → 2 → 电源键` 进 Recovery 清数据（实测有效）；超摇 3：`设置 → 音量加 → 频道加 → 频道减 → 音量减 → 电源键`。会清掉配置和停用状态。
+- 卡 LOGO：39 键遥控器 `3 → 6 → 9 → 2 → 电源键` 进 Recovery 清数据（实测有效，救过停用原桌面导致的卡 LOGO）；超摇 3：`设置 → 音量加 → 频道加 → 频道减 → 音量减 → 电源键`。会清掉配置和停用状态。
 - 2580 只确认 `Factory Mode=OFF`，别点 Factory Reset/Burning Mode；误开 Factory Mode 进老化模式时，长按遥控器静音键约 5 秒退出，再回 2580 改回 `OFF`。
-- 官方资料写法：U 盘 034S 包可救回（未实测，会回到旧版并触发 OTA）。
+- U 盘 034S 包实际走 `设置 → 系统更新 → 离线更新`；`3695` 按过但没进升级界面，`3691` 未试，不要把这两组键当已验证的救砖路径。
 
 ## 参考文件
 
