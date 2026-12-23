@@ -2,7 +2,7 @@
 
 `<TV_IP>` 换成电视实际 IP；`$adb` 换成你的 `adb` 路径。脚本一律用 LF 换行。
 
-> 先核对版本：本手册只在 **EUI 6.0.069S / `V2202RCN02C060069B04231S`** 上验证成功。原机 EUI 8.0.080S 的 ADB 入口被删，不能按本手册操作。
+> 先核对版本：本手册只在 **EUI 6.0.069S / `V2202RCN02C060069B04231S`** 上验证成功。其它版本先看 `references/device-notes.md`，不要直接套；原机 EUI 8.0.080S 没有可见 ADB 入口，147 当时未验证。
 
 ## 1. 连接与确认
 
@@ -14,7 +14,7 @@ $tv = "<TV_IP>:5555"
 & $adb -s $tv shell "dumpsys package com.stv.launcher | busybox grep -E 'versionCode|versionName|codePath'"
 ```
 
-- `ro.build.display.id` 应为 `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`；不对就停下（8.0 做不了）。
+- `ro.build.display.id` 应为 `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys`；不是这个版本就停下，按 `references/device-notes.md` 的适用表重新评估（8.0 没有可见入口，147 当时未验证；5.x 先处理 OTA 再验证）。
 - 连不上时遥控器按 `信号源 → 1 → 4 → 7`（147）。**147 没有可见开关/提示，只是实际打开 5555**；按完直接再 `adb connect`，不能靠屏幕判断。
 - 2580（`信号源 → 2 → 5 → 8 → 0`）没有 ADB 开关，只确认 `Factory Mode=OFF`。
 - 记下原桌面的 `versionCode`、`codePath`。
@@ -203,8 +203,8 @@ Start-Sleep 12
 ## 10. 卡 LOGO / 按键救砖边界
 
 - **Recovery 清数据（实测有效）**：39 键遥控器待机状态 `3 → 6 → 9 → 2 → 电源键`；超摇 3：`设置 → 音量加 → 频道加 → 频道减 → 音量减 → 电源键`。会清掉 WiFi 配置和停用状态，救回后要重开 ADB 并重做改动。
-- **2580 工程菜单**：`信号源 → 2 → 5 → 8 → 0`，只把 `Factory Mode` 确认回 `OFF`；不要点 Factory Reset、Burning Mode、升级、Remote Repair。
-- **U 盘强刷键（官方资料，未实测）**：`3 → 6 → 9 → 5 → 电源键`、`3 → 6 → 9 → 1 → 电源键`。本次降级实际走的是系统内 `设置 → 系统更新 → 离线更新` 官方 034S 包。
-- **147 只负责静默开 ADB**：不提供恢复菜单，也不会显示开关；按完只能用 `adb connect <TV_IP>:5555` 验证。
+- **2580 工程菜单**：`信号源 → 2 → 5 → 8 → 0`，只把 `Factory Mode` 确认回 `OFF`；不要点 Factory Reset、Burning Mode、升级、Remote Repair。如果误开 `Factory Mode` 进了老化模式（闪屏/彩条/雪花），先长按遥控器 `静音` 键约 5 秒退出，再回 2580 改回 `OFF`。
+- **U 盘强刷键（官方资料，未实测）**：`3 → 6 → 9 → 5 → 电源键`、`3 → 6 → 9 → 1 → 电源键`。当时为降 5.0 准备过 034S `update.zip` 和这两组键，最终没用强刷；实际降级走的是系统内 `设置 → 系统更新 → 离线更新` 官方 034S 包。5.8 上还临时用 U 盘装过 TVHelper 绕过 ADB，后来被卸载，不是最终方案。
+- **147 只负责静默开 ADB**：不提供恢复菜单，也不会显示开关；按完只能用 `adb connect <TV_IP>:5555` 验证。8.0 上当时没测过，不能提前判定无效。
 
 待机验证：root 脚本 `input keyevent 26` 可待机，但之后 ADB 断开且不能唤醒。不要测试 `adb reboot`。

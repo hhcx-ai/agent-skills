@@ -2,31 +2,46 @@
 
 换固件或换批次先重新核对，不要照搬分区名、块号和版本。
 
+## 先确认是不是这台
+
+| 项目 | 实测值 |
+| --- | --- |
+| 产品名称 / 机型 | `S40AirL` / Letv S40 Air L |
+| 硬件版本 | `H5000` |
+| 平台 | MStar 918（`mstarnapoli`） |
+| Android | 4.3（API 18） |
+| 原机 EUI | `8.0.080S_0724` |
+| 原机软件版本 | `V2202RCN02C080080B07241S` |
+| 最终验证 EUI | `6.0.069S` |
+| 最终验证软件版本 | `V2202RCN02C060069B04231S` |
+| 最终 build | `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys` |
+| ADB | 5555 |
+| 平台证书 | AOSP platform testkey，CN=Android，SHA-256 `C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8` |
+
+查看方式：`设置 → 关于` 看产品名称/硬件版本/EUI/软件版本；ADB 通时看 `getprop ro.product.model`、`getprop ro.build.display.id`、`getprop ro.build.version.release`。
+
 ## 版本时间线（实测）
 
 | 阶段 | 版本 | 软件版本 / build | 实测结论 |
 | --- | --- | --- | --- |
-| 原机 | EUI 8.0.080S_0724 | `V2202RCN02C080080B07241S` | ADB 入口被删：2580 没有 adb debug，147 不生效，连点版本号进开发者选项会报错/卡住。**本流程不适用，未验证成功。** |
-| 过渡 | EUI 5.0.034S | `5.0.034S`（官方 034S 包元数据 `V640R360C034B07035S`） | 147 能开 ADB；WiFi 开关曾异常，恢复出厂后恢复；系统会自动 OTA。**不推荐停留。** |
-| 过渡 | EUI 5.8.045S | `5.8.045S` | 147 需重按/恢复出厂后生效；临时停用过 5 个包，后被 OTA 升到 6.0。 |
-| **最终验证** | **EUI 6.0.069S** | `V2202RCN02C060069B04231S`；`full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys` | WiFi 正常，147 可开 ADB；Dirty Cow root、精简 `/system`、极简桌面、ADB 常开、清 `/fastplay`、改 `/tvconfig` 全都在此版本完成并验收。 |
+| 原机 | EUI 8.0.080S_0724 | `V2202RCN02C080080B07241S` | **没有可见 ADB 入口**：2580 没 adb debug，开发者选项空壳/报错。**147 当时未验证**；147 无界面提示，是否能把 5555 静默打开未知。整套 root 流程未在 8.0 验证。 |
+| 过渡 | EUI 5.0.034S | `5.0.034S`（官方 034S 包元数据 `V640R360C034B07035S`） | 从 8.0 通过系统内离线更新降到此版。147 实测能开 ADB；跳过开机向导后 WiFi 开关打不开，设置里恢复出厂后 WiFi 正常；系统会自动 OTA。当时只做表面停用、没走 root。 |
+| 过渡 | EUI 5.8.045S | `5.8.045S` | 被 OTA 升到此版。147 实测能开 ADB（恢复出厂后）；当时只 `pm disable` 5 个包，没走 root，重启后被 `/data/.autoupdate` 重装并又 OTA 到 6.0。 |
+| **最终验证** | **EUI 6.0.069S** | `V2202RCN02C060069B04231S`；`full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys` | 147 可开 ADB；Dirty Cow root、精简 `/system`、极简桌面、ADB 常开、清 `/fastplay`、改 `/tvconfig` 全都在此版本完成并验收。 |
 
-只适用于 S40 Air L（S40AirL / 硬件 H5000 / MStar 918 / Android 4.3）的 6.0.069S；其他机型、平台或固件未验证。
+说明：5.0 / 5.8 当时反复被 OTA 覆盖，是因为没先处理系统升级、也没走 root 删 `/system` 的正确路线，不代表这两个版本不能用。若要在 5.x 停留：先处理 `systemupgrade`、`/data/.autoupdate`、`/cache/update.zip` 等 OTA 入口，再按最终 root 流程验证（未实测）。
 
-## 基本身份
+## 其他机型/版本怎么参考
 
-| 项目 | 值 |
+| 情况 | 建议 |
 | --- | --- |
-| 机型 | Letv S40 Air L（S40AirL，硬件 H5000） |
-| 平台 | MStar 918（`mstarnapoli`） |
-| Android | 4.3（API 18） |
-| 原机系统 | EUI 8.0.080S_0724 / `V2202RCN02C080080B07241S` |
-| 最终验证系统 | EUI 6.0.069S / `V2202RCN02C060069B04231S` |
-| 构建 | `full_mstarnapoli-userdebug 4.3 V2202RCN02C060069B04231S 1.1.18 test-keys` |
-| ADB | 5555 |
-| 平台证书 | AOSP platform testkey，CN=Android，SHA-256 `C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8` |
+| 同 S40 Air L、同 6.0.069S | 可参考本仓库流程；写 `/system`、`/tvconfig` 前仍要重查分区/块号和 MD5。 |
+| 同 S40 Air L、不同版本 | 先记录版本并测试 147 + `adb connect <TV_IP>:5555`；8.0 无可见入口且 147 未验证，不要直接断言行或不行；5.x 先防 OTA 再按 root 路线验证。不要盲目再降级。 |
+| 其他 918 机型（S40 Air 非 L、S50 Air、S43 Air、X3-40/X3-43 等） | 只参考方法，不照搬参数。重新核对：完整型号/硬件版本、`ro.build.display.id`、分区表（`ls -l /dev/block/platform/*/by-name/` 或 `cat /proc/partitions`）、platform 签名、原桌面包名/`sharedUserId`/`versionCode`、Dirty Cow 是否适用、`/tvconfig` 布局。 |
+| 928 / 938 平台或其它 Android 版本 | 不适用。平台/Android 不同，ADB、root 漏洞、分区、桌面签名方案都要重新找；只借用“先核对版本 → 147 静默验证 → 备份 → root → 改系统/桌面 → 验收”的顺序。 |
+| 型号未知 | 先看铭牌和设置页确认身份；未确认前不要写分区、不要装本仓库的桌面 APK。 |
 
-## 分区（本机实测）
+## 分区（本机实测，仅对应 6.0.069S）
 
 | 节点 | 内容 | 说明 |
 | --- | --- | --- |
@@ -36,6 +51,7 @@
 
 ## 临时 root / procmem
 
+- 本机 Android 4.3 上 Dirty Cow 实测可用；换内核/换固件要重新验证漏洞是否适用。
 - 每次冷启动后 root 失效，需重打。
 - 命令：`/data/local/tmp/dcow2 /data/local/tmp/rootshell /system/xbin/procmem`，然后 `/system/xbin/procmem id` 应为 `uid=0(root)`。
 - 带参数或多命令写进 `/data/local/tmp/x.sh`（LF 换行）再 `/system/xbin/procmem /data/local/tmp/x.sh`。
@@ -46,6 +62,7 @@
 - 原桌面 `com.stv.launcher`，`versionCode=20170509`，约 240 MB。
 - 自制桌面：`package="com.stv.launcher"`、`android:sharedUserId="android.uid.system"`、`versionCode="20170510"`，`MAIN + HOME/DEFAULT/MONKEY/LEANBACK_LAUNCHER`。
 - 安装后必须冷重启让旧进程退出；实测常驻约 26 MB。
+- 其它机型/版本必须先查原桌面的包名、`sharedUserId`、签名和 `versionCode`，不能直接套这个 APK。
 
 ## 开机广告
 
@@ -78,8 +95,10 @@
 
 ## 入口与恢复（区分实测/未实测）
 
-- **147 开 ADB（实测开成功，但界面不可见）**：遥控器 `信号源 → 1 → 4 → 7`。按对后**不会显示 ADB 开关/提示**，只是实际打开 5555；判断标准只有电脑 `adb connect <TV_IP>:5555` 能连上。6.0.069S 上重启后按即可；5.0/5.8 表现不稳定（有版本要慢按或恢复出厂后才生效）；8.0 不生效。
-- **2580 工程菜单（实测无 ADB 项）**：`信号源 → 2 → 5 → 8 → 0`。只确认 `Factory Mode = OFF`；改成 On 会进彩条/老化模式，且对开 ADB 没帮助。不要点 Factory Reset、Burning Mode、升级、Remote Repair。
+- **147 开 ADB（静默，无界面提示）**：遥控器 `信号源 → 1 → 4 → 7`。按对后**不会显示 ADB 开关/提示**，只是实际打开 5555；判断标准只有电脑 `adb connect <TV_IP>:5555` 能连上。6.0.069S 上实测重启后按即可；5.0 可用；5.8 需重按/恢复出厂后生效；8.0 当时未验证，效果未知。
+- **2580 工程菜单（实测无 ADB 项）**：`信号源 → 2 → 5 → 8 → 0`。只确认 `Factory Mode = OFF`；改成 On 会进老化模式（闪屏/彩条/雪花），且对开 ADB 没帮助。不要点 Factory Reset、Burning Mode、升级、Remote Repair。
+- **老化模式退出**：长按遥控器 `静音` 键约 5 秒退出；随后回 2580 把 `Factory Mode` 改回 `OFF`（不改回，下次重启可能再次进入）。
 - **Recovery 清数据（实测成功，救过卡 LOGO）**：39 键遥控器待机状态 `3 → 6 → 9 → 2 → 电源键`；超摇 3：`设置 → 音量加 → 频道加 → 频道减 → 音量减 → 电源键`。这是清数据，不是强刷固件；会清掉 WiFi 配置和停用状态，救回后要重开 ADB/重新处理。
-- **U 盘强刷组合键（仅官方资料，未实测）**：`3 → 6 → 9 → 5 → 电源键`、`3 → 6 → 9 → 1 → 电源键`。本次降级实际用的是系统内 `设置 → 系统更新 → 离线更新` 官方 034S 包；U 盘组合键不是已跑通路径。
+- **U 盘强刷组合键（仅官方资料，未实测）**：`3 → 6 → 9 → 5 → 电源键`、`3 → 6 → 9 → 1 → 电源键`。当时为降 5.0 准备过 034S `update.zip` 和强刷键，但最终是从系统内 `设置 → 系统更新 → 离线更新` 刷入；强刷键不是跑通路径。
+- **U 盘安装 TVHelper（当时走过，非最终方案）**：5.8 上 ADB 不通时，用 U 盘装过自制的 `tvhelper_v2.apk` 来以系统身份跑脚本；后来恢复出厂、6.0 上走 root 后这个临时工具被卸载，不是最终流程。
 - **官方 034S 包（实测刷过）**：通过系统内离线更新刷入，版本为 5.0.034S；之后系统会继续 OTA 升级。
