@@ -73,14 +73,6 @@ skills/dialogue-to-kb/
   tests/                    锚点体检测试
 skills/sanjiang-weekly/
   SKILL.md                  起点三江推荐位 + 新书榜全量周度分析，合成单文件 HTML 周报
-skills/letv-s40-air-l/
-  SKILL.md                  乐视 S40 Air L 去广告、精简、ADB 常开、极简桌面替换
-  references/               设备/分区、完整命令、踩坑救砖、桌面编译签名
-  scripts/                  tvconfig 补丁、v1 平台签名
-  assets/launcher/          极简桌面源码
-home-assistant/huawei-smarthome/
-  prod_2LIZ.py              达伦神灯 X30 Pro 适配器（非官方华为鸿蒙智联集成）
-  README.md                 安装步骤、实体映射、实测结论与已知限制
 ```
 
 ## 报告长什么样
@@ -149,13 +141,9 @@ home-assistant/huawei-smarthome/
 
 起点中文网「三江·网文新风」当期推荐位与新书榜的全量周度分析：抓约 17 本书的详情、作者背景与前三章免费正文逐本拆解，另做新书榜并重点筛新人作者，最后合成一份单文件 HTML 周报。含篇幅下限、榜单名次连续性校验、验证版先行等踩坑口径。
 
-## 另含：letv-s40-air-l
+## 家庭设备改造归档（独立仓）
 
-老乐视 S40 Air L（S40AirL / H5000 / MStar 918 / Android 4.3）去 15 秒开机广告、精简预装、ADB 常开、用平台签名的极简桌面替换原桌面。原机是 **EUI 8.0.080S_0724（`V2202RCN02C080080B07241S`）**：没有可见 ADB 入口，147 按过一次但没查 5555、未完成验证；全部步骤只在 **EUI 6.0.069S（`V2202RCN02C060069B04231S`）** 上验证成功。包含实测脚本 `tvconfig_patch.py`（把 `/tvconfig/video.ts` 目录项改名为 `video.bk`）、`sign_apk_v1.py`（v1 平台签名 APK）、`apply_system_patch.py`（用已测试的 system 块补丁从原版 6.0.069S dump 生成精简镜像），以及极简桌面源码。完整步骤见 [`skills/letv-s40-air-l/SKILL.md`](skills/letv-s40-air-l/SKILL.md)。
-
-## 另含：home-assistant
-
-家里 Home Assistant（WSL2 / Docker，HA Container）的自制设备适配器。`home-assistant/huawei-smarthome/` 下是达伦阿拉丁神灯 X30 Pro（prod 2LIZ）的非官方华为鸿蒙智联集成适配器 `prod_2LIZ.py`，含实体映射、协议字段备忘与实测结论；依赖第三方插件 [duanyudan86/ha-huawei-smarthome](https://github.com/duanyudan86/ha-huawei-smarthome)，本目录只放自制适配器、不拷插件源码。
+HA 集成适配器、老设备刷机文档/脚本/源码不在本 skill 仓，归档在独立公开仓 [hhcx-ai/home-automation](https://github.com/hhcx-ai/home-automation)。
 
 ## 许可证
 
