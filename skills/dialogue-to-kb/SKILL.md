@@ -232,7 +232,7 @@ python "<库根>/工具/conflict_check.py" --cards <cards_<平台>.json路径> -
 python <skill>/scripts/ingest_dialogue.py --kb <kb根> commit --cards <cards_<平台>.json路径> --platform <平台名>
 ```
 
-`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨（末尾会顺带刷新派生视图：组视图 / 体检报告 / 会话索引）→ 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。手工改完卡要单独刷视图就用 `工具\refresh_views.py`。
+`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨（末尾会顺带刷新派生视图：组视图 / 组索引 / 体检报告 / 会话索引）→ 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。手工改完卡要单独刷视图就用 `工具\refresh_views.py`。
 
 手工入库或迁移时可用 `scripts/validate_cards.py --input cards.json --blocks-json blocks.json --strict`（校验器已内置，锚点体检自动回查硬实体）+ `scripts/ingest_cards.py`。`--db` 模式必须补跑 `scripts/build_block_fts.py --blocks-json <库>/blocks.json --db <库>/knowledge.db`，否则「全文检索」只覆盖卡片层，未建卡的会话是检索黑洞。固定顺序：`validate → ingest → build_block_fts → 追加章节摘要 → 生成总览`（ingest 每次重建 `blocks_chapter_index.md`，章节摘要必须在它之后写）。
 
