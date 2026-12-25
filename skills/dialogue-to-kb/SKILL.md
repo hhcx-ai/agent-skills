@@ -200,9 +200,31 @@ python <kb>/工具/card_queue.py --skip <block_id> --reason "纯资料搬运，�
 - 按主题分组，不按时间线；同一话题多条结论合并成一张。
 - `memory_type`：decision / learning / preference / fact / context；`confidence`：confirmed / draft / disputed。
 - `source.block_id` 填本轮真实存在的块 ID；跨多块时其余 ID 放进 `source.related_blocks`。
+- `related_blocks` 只记「结论从哪几段话抽出来的」，**不追覆盖率，空着是常态**（全库 8.7%）。别事后用相似度或实体命中反推补，判不准——实测前几名全是「豆包 / Markdown」这类泛词块和同段原文的重复副本。要顺藤摸瓜找同一次对话的其他结论，用 `视图\会话索引.md`。
 - summary ≥30 字写全背景；剔除 API key / token 明文。
 - `card_id` **留空或省略**，脚本统一分配。**绝不要手填自定义 ID**，否则尾号冲突会让「卡片 ID 连续且唯一」验收失败。
 - 完整字段表与 AnythingLLM 等三轨说明见 `references/knowledge-card-schema-full.md`。
+
+### 第 3.5 步：入库冲突预检（commit 前必过）
+
+```bash
+python "<库根>/工具/conflict_check.py" --cards <cards_<平台>.json路径> --gate
+```
+
+对每张新卡查库里讲同一批东西的旧卡，判 `重复 / 冲突 / 细化 / 无关` 四档：
+
+| 判定 | 怎么处置 |
+|---|---|
+| 重复 | **别新增**，直接按 title 覆盖旧卡 |
+| 冲突 | 同一件事的新结论：改旧卡，旧卡 `status: superseded` + `superseded_by: 新卡号` |
+| 细化 | 新增，新卡 `relations: ["细化:旧卡号"]` |
+| 无关 | 新增，**不建关系**（弱相关不写边） |
+
+`--gate` 出现重复或冲突时退出码 2，说明还有卡没处置，**别往下 commit**。
+
+关系词只有五种：`依赖 / 细化 / 更正 / 冲突 / 取代`，语义是"从本卡看对方"，且**一条边只写在后出现的那张卡上**。整卡作废用 `superseded_by` 字段而不是边。`同组` 已废弃——同一主题由组和桶表达，不必再补边。详见 `references/knowledge-card-schema.md`。
+
+判不准就不建关系——宁缺毋滥。
 
 ### 第 4 步：校验 + 合并 + 重建 + 验收（一条命令）
 
@@ -210,7 +232,7 @@ python <kb>/工具/card_queue.py --skip <block_id> --reason "纯资料搬运，�
 python <skill>/scripts/ingest_dialogue.py --kb <kb根> commit --cards <cards_<平台>.json路径> --platform <平台名>
 ```
 
-`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨 → 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。
+`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨（末尾会顺带刷新派生视图：组视图 / 体检报告 / 会话索引）→ 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。手工改完卡要单独刷视图就用 `工具\refresh_views.py`。
 
 手工入库或迁移时可用 `scripts/validate_cards.py --input cards.json --blocks-json blocks.json --strict`（校验器已内置，锚点体检自动回查硬实体）+ `scripts/ingest_cards.py`。`--db` 模式必须补跑 `scripts/build_block_fts.py --blocks-json <库>/blocks.json --db <库>/knowledge.db`，否则「全文检索」只覆盖卡片层，未建卡的会话是检索黑洞。固定顺序：`validate → ingest → build_block_fts → 追加章节摘要 → 生成总览`（ingest 每次重建 `blocks_chapter_index.md`，章节摘要必须在它之后写）。
 
