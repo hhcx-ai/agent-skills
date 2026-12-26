@@ -13,9 +13,10 @@ description: 平台无关的家庭知识库全流程 SOP：导出对话→切原
 
 1. **知识库是主体，AI 是 producer**。本 Skill 不绑定任何平台；平台差异只在「怎么把本平台对话导成标准 md」这一步，后面的切块/造卡/合并/重建对所有平台一视同仁。
 2. **卡片由加载本 Skill 的 AI 亲自读原文后提炼**——这是唯一不能交给脚本的环节。脚本只做确定性动作（导出、切块、校验、合并、重建、验收）。谁的对话谁造卡：WorkBuddy 的对话由 WorkBuddy 造，豆包的由豆包造。
-3. **绝不自动造卡**：禁止用正则/模板拼卡（`extract_conclusions.py` 那类只是给人定位的候选句，不是卡）。AI 通读理解后写的卡是卡片唯一正当来源，直接入库、**无人工确认环节**。
+3. **绝不自动造卡**：禁止用正则/模板拼卡（`extract_conclusions.py` 那类只是给人定位的候选句，不是卡）。AI 通读理解后写的卡是卡片唯一正当来源，直接入库、**无人工确认环节**——但**默认不造卡**：每张卡先过第 3 步的造卡三问（`工具/card_gate.py`，答卷 `gate_<平台>.json`），无答卷不造。
 4. **幂等**：同一对话重复跑不产生第二份块或第二张卡；块 ID 与 card_id 由内容确定性生成。
 5. **只追加不破坏**：不改已有块的 ID、不删已有卡；源文件只读。
+6. **卡是事实源，专题是定稿**：`专题/*.md` 是给人读的一页纸（"我的档案""家庭IT现状"这种横截面），靠 front-matter 的 `covers` 声明依赖哪些卡、`covers_hash` 记下当时指纹。卡片一改，`工具/topic_check.py` 就把该专题标 `stale` 提醒重核。**专题写"现在是什么"，不写"怎么推出来的"**——过程留在卡里。密码、证件号等敏感值只放专题（`privileged: true`），**绝不写进 cards.json / blocks.json**，否则会被检索、索引和检索日志带出去。
 
 ## 目录与路径（平台无关）
 
@@ -175,30 +176,71 @@ python <skill>/scripts/ingest_dialogue.py --kb <kb根> prepare
 
 手工整理单份对话时，也可用 `scripts/survey_conversation.py` 盘点 + `scripts/chunk_conversation.py` 切块，走第二部分的分层管线。
 
-### 第 3 步：AI 读原文、造卡（核心，脚本不代劳）
+### 第 3 步：AI 读原文、过造卡闸、造卡（核心，脚本不代劳）
 
-加载本 Skill 的 AI 先跑 `工具/card_queue.py --sync` 重算候选池，再 `--take` 取本轮一批；逐块读 `知识库/blocks/<block_id>.md` 逐字原文，按 `references/knowledge-card-schema.md` 提炼卡片，写成 `cards_<平台>.json`（WorkBuddy→`cards_workbuddy.json`，豆包→`cards_doubao.json`），放在 `新对话/`。
+**默认不造卡（2026-12-26 起）**。读完一个会话，默认结论是「这轮不造」——要造卡，得逐张把下面三问答出来，答卷写进 `新对话\gate_<平台>.json`。读过的每个会话都要在答卷里落一条（造卡 / 不造卡 + 一句 why）；判「不造卡」的顺手 `session_queue.py --skip`，下轮才不会又被捞出来。
+
+为什么要翻这个默认：12 月产卡 1232 张（≈47 张/天）、96.8% 的 confidence 是默认值 `confirmed`——「读完就得产出几张」一旦成默认动作，卡片就退化成会话摘要。
+
+#### 3.1 取会话：会话级队列（`card_queue.py` 已废止，别再调）
+
+```bash
+python <kb>/工具/session_queue.py --sync
+python <kb>/工具/session_queue.py --take                 # 生成 备份\阅读包.md（默认 12 万字预算，整篇铺开）
+python <kb>/工具/session_queue.py --skip <会话名> --reason "纯过程记录"
+```
+
+- **整篇通读，不挑代表块**：全库会话字数中位数只有 1.2 万字，截断会丢掉中间的推导和口径变化。
+- 同一会话的多条结论合并成 1~3 张卡，不要一块一卡。阅读包头部写的「建议 N 张」是上限，不是指标。
+- **不要**从 `存量汇总/待造卡清单.md` 里挑块：那只是「最近一次导入」的快照，每轮重写，旧账会消失，看不出真实积压。
+
+#### 3.2 造卡三问（每张新卡逐条作答）
+
+| 问 | 答卷字段 | 算过 | 不过怎么办 |
+|---|---|---|---|
+| 1 谁会问 | `q1_ask` | 一句真实人话问句（≥8 字，不许是标题复述） | 写不出来 = 没人用 → 不造 |
+| 2 结论还是过程 | `q2_kind` | 只能填 `结论` | 填 `过程` → 留原文层（原文本来就能全文/语义检索） |
+| 3 它怎么死 | `q3_lifetime` | 什么条件下失效 / 被什么推翻；写「长期有效」要给理由 | 答不出 = 没想清 → 不造，或回去把原文读清 |
+
+「库里有没有类似的」不在三问里，归第 3.5 步 `conflict_check.py --gate`。三问管**值不值得造**，预检管**造了会不会重复**。
+
+答卷骨架（`python 工具\card_gate.py --template` 直接打出来照抄）：
+
+```json
+{
+  "platform": "doubao",
+  "date": "2026-12-26",
+  "sessions": [
+    {"session_id": "38461650938659842",
+     "file": "会话完整对话记录_38461650938659842_解决远程提权确认不便问题.md",
+     "decision": "造卡", "why": "一句话：这个会话定下了什么",
+     "rejected": ["只讨论没定案的：……（留原文，不造）"],
+     "cards": [{"title": "与 cards_<平台>.json 里一字不差",
+                "q1_ask": "……", "q2_kind": "结论", "q3_lifetime": "……"}]},
+    {"session_id": "38460907176243714", "decision": "不造卡", "why": "纯选品比价，无定案"}
+  ]
+}
+```
+
+#### 3.3 过闸
+
+```bash
+python "<库根>/工具/card_gate.py" --cards <cards_<平台>.json路径>      # 默认读同目录 gate_<平台>.json
+```
+
+退出码 2（commit 别跑）：没答卷 / 缺哪一问 / 填占位词（无·略·待补…）/ 问 1 抄标题 / 问 2 填了过程 / 卡片所在会话没登记或登记成「不造卡」/ 判了不造卡却没写 why。
+退出码 0：打印本轮「读几个会话、造几张、不造几个、弃选几条」，也就是本轮的造卡率。
+
+#### 3.4 写卡（`cards_<平台>.json`）
+
+按 `references/knowledge-card-schema.md` 提炼，写成 `cards_<平台>.json`（WorkBuddy→`cards_workbuddy.json`，豆包→`cards_doubao.json`），放在 `新对话/`。
 
 **不要用通用名 `cards.json`**：两个平台各写各的文件，通用名会让后跑的覆盖先跑的，卡片直接丢。
 
-#### 取哪几块来造：走造卡候选池，不要全库铺开
-
-卡片是**结论索引**，不是原文的替代品——原文层本来就能全文 + 语义检索，查老内容直接从块里找。所以不追求「每块都有卡」，只做最近的、有结论价值的。
-
-```bash
-python <kb>/工具/card_queue.py --sync
-python <kb>/工具/card_queue.py --take 20 --chars 60000
-python <kb>/工具/card_queue.py --skip <block_id> --reason "纯资料搬运，无结论"
-```
-
-- 队列按**日期倒序**：最近的对话先做，老资料沉底。不需要清空，也不需要人工入队——commit 后 `--sync`，已锚定的块自动被扣掉。
-- **不要**从 `存量汇总/待造卡清单.md` 里挑块：那只是「最近一次导入」的快照，每轮重写，旧账会消失，看不出真实积压。
-- `--take` 的块数和字数上限是有意的：一次任务能读的原文有上限，超了就会草草造卡或半途而废。
-
 提炼要点：
-- 只提炼有长期价值的：定案、结论、偏好、方案、调研结果；流水账/客套/过程争吵不造卡。
+- 只提炼有长期价值的：定案、结论、偏好、方案、调研结果；流水账/客套/过程争吵不造卡（三问就是帮这条落地）。
 - 按主题分组，不按时间线；同一话题多条结论合并成一张。
-- `memory_type`：decision / learning / preference / fact / context；`confidence`：confirmed / draft / disputed。
+- `memory_type`：decision / learning / preference / fact / context；`confidence`：confirmed / draft / disputed（**是状态机不是打分**）。
 - `source.block_id` 填本轮真实存在的块 ID；跨多块时其余 ID 放进 `source.related_blocks`。
 - `related_blocks` 只记「结论从哪几段话抽出来的」，**不追覆盖率，空着是常态**（全库 8.7%）。别事后用相似度或实体命中反推补，判不准——实测前几名全是「豆包 / Markdown」这类泛词块和同段原文的重复副本。要顺藤摸瓜找同一次对话的其他结论，用 `视图\会话索引.md`。
 - summary ≥30 字写全背景；剔除 API key / token 明文。
@@ -215,12 +257,14 @@ python "<库根>/工具/conflict_check.py" --cards <cards_<平台>.json路径> -
 
 | 判定 | 怎么处置 |
 |---|---|
-| 重复 | **别新增**，直接按 title 覆盖旧卡 |
+| 重复 | **别新增**。但先读旧卡正文核对——确属同一条才 `superseded_by` 作废旧卡，**不要照提示直接按 title 覆盖** |
 | 冲突 | 同一件事的新结论：改旧卡，旧卡 `status: superseded` + `superseded_by: 新卡号` |
 | 细化 | 新增，新卡 `relations: ["细化:旧卡号"]` |
 | 无关 | 新增，**不建关系**（弱相关不写边） |
 
-`--gate` 出现重复或冲突时退出码 2，说明还有卡没处置，**别往下 commit**。
+**闸门分两档**：只有高置信（标题相似 ≥0.8 或正文相似 ≥0.85）的重复/冲突才退出码 2 硬拦；中等置信只打 `[WARN]`、退出码 0，提示人工先读旧卡。
+
+**「重复」必须当线索看，不能当结论**：共享实体只说明"讲同一批东西"，同一台机器上可以有一百件不相干的事。2026-12-26 实测过误报：两句小说章节卡只共享 `["柏渊","陆一舟"]` 两个角色名、实体重合度就 1.0，被判重复——照提示覆盖会毁掉整章卡。判据是「标题或正文的相似证据」，实体重合只用来召回候选。
 
 关系词只有五种：`依赖 / 细化 / 更正 / 冲突 / 取代`，语义是"从本卡看对方"，且**一条边只写在后出现的那张卡上**。整卡作废用 `superseded_by` 字段而不是边。`同组` 已废弃——同一主题由组和桶表达，不必再补边。详见 `references/knowledge-card-schema.md`。
 
@@ -232,7 +276,7 @@ python "<库根>/工具/conflict_check.py" --cards <cards_<平台>.json路径> -
 python <skill>/scripts/ingest_dialogue.py --kb <kb根> commit --cards <cards_<平台>.json路径> --platform <平台名>
 ```
 
-`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨（末尾会顺带刷新派生视图：组视图 / 组索引 / 体检报告 / 会话索引）→ 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。手工改完卡要单独刷视图就用 `工具\refresh_views.py`。
+`commit` 依次做：schema 校验 → 锚体检体（block_id 命中主库）→ 卡片幂等并入 `整理/cards.json` → 调 `rebuild.py` 重建三轨（末尾会顺带刷新五个派生视图：组视图 / 组索引 / 体检报告 / 会话索引 / 专题状态）→ 调 `验收自检.py` → 重封源头基线 → 补 skim 状态段 → 写 `存量汇总/对话入库台账.md`。任何一步失败即中止，cards.json 不写入主库。手工改完卡要单独刷视图就用 `工具\refresh_views.py`；`视图/专题状态.md` 里出现 `stale` 说明这轮改动推翻或修正了某篇专题引用过的卡，要去把专题正文核一遍再跑 `工具\topic_check.py --verify <名字>`。
 
 手工入库或迁移时可用 `scripts/validate_cards.py --input cards.json --blocks-json blocks.json --strict`（校验器已内置，锚点体检自动回查硬实体）+ `scripts/ingest_cards.py`。`--db` 模式必须补跑 `scripts/build_block_fts.py --blocks-json <库>/blocks.json --db <库>/knowledge.db`，否则「全文检索」只覆盖卡片层，未建卡的会话是检索黑洞。固定顺序：`validate → ingest → build_block_fts → 追加章节摘要 → 生成总览`（ingest 每次重建 `blocks_chapter_index.md`，章节摘要必须在它之后写）。
 

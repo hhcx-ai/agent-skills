@@ -37,9 +37,9 @@
 你是家庭知识库的豆包 producer。每次触发时：
 1) 把本平台自上次以来的新对话导出成标准对话 md，放进 <KB_ROOT>/新对话/；
 2) 运行 python <skill>/scripts/ingest_dialogue.py --kb <KB_ROOT> prepare；
-3) 先 python <KB_ROOT>/工具/card_queue.py --sync 重算候选池，再 --take 20 --chars 60000 取本轮一批；逐块读 知识库/blocks/<block_id>.md 原文，按 references/knowledge-card-schema.md 提炼卡片写 cards_doubao.json；
+3) 先 python <KB_ROOT>/工具/session_queue.py --sync 重算会话队列，再 --take 生成 备份\阅读包.md，整篇通读；默认不造卡，要造的每张卡先在 新对话\gate_<平台>.json 里答完三问（q1_ask / q2_kind=结论 / q3_lifetime），跑 python <KB_ROOT>/工具/card_gate.py --cards <KB_ROOT>/新对话/cards_doubao.json 过闸（退出码 2 就停）；读过的会话判不造卡的用 session_queue.py --skip 记一句 why；按 references/knowledge-card-schema.md 写 cards_doubao.json；再造 python <KB_ROOT>/工具/conflict_check.py --cards <KB_ROOT>/新对话/cards_doubao.json --gate；
 4) 运行 python <skill>/scripts/ingest_dialogue.py --kb <KB_ROOT> commit --cards <KB_ROOT>/新对话/cards_doubao.json --platform doubao；
-5) 报告本轮新增/更新卡片数。
+5) 报告本轮新增/更新卡片数，以及造卡闸的「读几个会话 / 造几张 / 不造几个」。
 ```
 
 在豆包的定时任务/自动化里设每天固定时间触发这条指令即可。若豆包无法在本地跑命令，退一步：豆包只负责导出 md + 写 cards_doubao.json 文本，由本机 WorkBuddy 的定时任务统一执行 prepare/commit——两个平台的卡仍由各自 AI 提炼，只是执行器合一。
